@@ -8,6 +8,8 @@ import { renderSocialCardBlob } from "./core/socialCard";
 import { scanBlueskyFoodServer, resolveBlueskyMedia } from "./core/blueskyImporter";
 import type { BlueskyPostCandidate } from "./core/blueskyImporter";
 import * as maplibregl from 'maplibre-gl';
+import 'maplibre-gl/dist/maplibre-gl.css';
+
 
 maplibregl.setWorkerUrl(
   "https://jsdelivr.net@" + maplibregl.getVersion() + "/dist/maplibre-gl-csp-worker.js"
