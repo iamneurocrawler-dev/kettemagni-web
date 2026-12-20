@@ -7,10 +7,13 @@ import { FOOD_CATEGORIES, computeGastronomicProfile } from "./core/profiler";
 import { renderSocialCardBlob } from "./core/socialCard";
 import { scanBlueskyFoodServer, resolveBlueskyMedia } from "./core/blueskyImporter";
 import type { BlueskyPostCandidate } from "./core/blueskyImporter";
-import * as maplibregl from "maplibre-gl";
+import * as maplibregl from 'maplibre-gl';
+
 maplibregl.setWorkerUrl(
-  `https://unpkg.com{maplibregl.version}/dist/maplibre-gl-csp-worker.js`
+  "https://jsdelivr.net@" + maplibregl.getVersion() + "/dist/maplibre-gl-csp-worker.js"
 );
+
+
 
 
 let currentMap: KettemagniMap = {
