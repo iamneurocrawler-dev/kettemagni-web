@@ -1,19 +1,18 @@
 // src/main.ts
 import "./style.css";
-import "maplibre-gl/dist/maplibre-gl.css";
 import { encodeMapToHash, decodeHashToMap } from "./core/codec";
 import type { KettemagniMap, Place } from "./core/codec";
 import { FOOD_CATEGORIES, computeGastronomicProfile } from "./core/profiler";
 import { renderSocialCardBlob } from "./core/socialCard";
 import { scanBlueskyFoodServer, resolveBlueskyMedia } from "./core/blueskyImporter";
 import type { BlueskyPostCandidate } from "./core/blueskyImporter";
+
+
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 
-
-maplibregl.setWorkerUrl(
-  "https://jsdelivr.net@" + maplibregl.getVersion() + "/dist/maplibre-gl-csp-worker.js"
-);
+maplibregl.setWorkerUrl(maplibreWorkerUrl);
 
 
 
