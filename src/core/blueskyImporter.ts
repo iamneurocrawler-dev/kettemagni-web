@@ -18,7 +18,7 @@ export interface ScanResponse {
 }
 
 // Sostituisci con l'IP del tuo VPS (o con https://kettemagni.it quando lo metti sotto reverse proxy)
-const VISION_API_HOST = "TUO_IP_VPS:8085";
+const VISION_API_HOST = "api.kettemagni.it"; 
 
 export async function scanBlueskyFoodServer(
   handleInput: string,
