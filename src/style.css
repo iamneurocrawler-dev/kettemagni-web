@@ -1,0 +1,168 @@
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+#app { display: flex; height: 100vh; width: 100vw; overflow: hidden; }
+#sidebar { width: 380px; max-width: 100%; background: #141416; color: #f4f4f5; display: flex; flex-direction: column; padding: 16px; gap: 12px; z-index: 10; border-right: 1px solid #27272a; }
+header h1 { font-size: 1.4rem; margin-bottom: 8px; color: #facc15; }
+#profile-badge { background: linear-gradient(135deg, #27272a, #1f1f23); border: 1px solid #facc15; color: #facc15; padding: 8px 12px; border-radius: 10px; font-size: 0.88rem; font-weight: 700; margin-bottom: 10px; transition: all 0.25s ease; }
+#map-title { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid #3f3f46; background: #1f1f23; color: #fff; font-weight: 600; }
+#byte-counter { font-size: 0.75rem; color: #a1a1aa; margin-top: 4px; }
+#search-box { position: relative; }
+#place-search { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #3f3f46; background: #27272a; color: #fff; }
+#search-results { list-style: none; position: absolute; width: 100%; background: #1f1f23; border: 1px solid #3f3f46; border-radius: 8px; max-height: 200px; overflow-y: auto; z-index: 20; margin-top: 4px; }
+#search-results li { padding: 8px 10px; cursor: pointer; font-size: 0.85rem; border-bottom: 1px solid #27272a; }
+#search-results li:hover { background: #3f3f46; }
+
+/* Quick Add Card */
+.hidden { display: none !important; }
+#quick-add-card { background: #1f1f23; border: 1px solid #3f3f46; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.qa-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.95rem; }
+#qa-cancel { background: none; border: none; color: #a1a1aa; cursor: pointer; font-size: 1rem; }
+.qa-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill-btn { background: #27272a; border: 1px solid #3f3f46; color: #e4e4e7; padding: 5px 9px; border-radius: 999px; font-size: 0.78rem; cursor: pointer; transition: 0.15s; }
+.pill-btn.active { background: #facc15; color: #141416; border-color: #facc15; font-weight: 700; }
+#qa-note { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid #3f3f46; background: #141416; color: #fff; font-size: 0.85rem; }
+#qa-save { padding: 9px; border-radius: 8px; border: none; background: #22c55e; color: #052e16; font-weight: 700; cursor: pointer; }
+#qa-save:hover { background: #16a34a; }
+
+/* Lista Locali Sidebar */
+#places-list { list-style: none; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.place-card { background: #1f1f23; padding: 10px; border-radius: 8px; border: 1px solid #27272a; display: flex; justify-content: space-between; align-items: flex-start; cursor: pointer; }
+.place-card:hover { border-color: #3f3f46; }
+.place-card h3 { font-size: 0.92rem; margin-bottom: 2px; }
+.place-card p { font-size: 0.8rem; color: #a1a1aa; }
+.remove-btn { background: none; border: none; color: #ef4444; cursor: pointer; font-weight: bold; padding: 2px 6px; }
+
+/* Footer Actions */
+.footer-actions { display: flex; gap: 8px; }
+.footer-actions button { flex: 1; padding: 12px 8px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; font-size: 0.88rem; }
+#qr-card-btn { background: #facc15; color: #141416; }
+#copy-link-btn { background: #27272a; color: #f4f4f5; border: 1px solid #3f3f46; }
+
+/* Marker custom con etichetta sempre visibile */
+.km-marker {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: #141416;
+  color: #f4f4f5;
+  border: 2px solid #facc15;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.15s ease;
+}
+.km-marker:hover {
+  transform: scale(1.08);
+  z-index: 30;
+}
+
+/* Stile scuro per il Popup/Tooltip di MapLibre */
+.maplibregl-popup-content {
+  background: #18181b !important;
+  color: #f4f4f5 !important;
+  border: 1px solid #3f3f46;
+  border-radius: 10px !important;
+  padding: 10px 12px !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5) !important;
+  font-size: 0.85rem;
+}
+.maplibregl-popup-tip {
+  border-top-color: #18181b !important;
+  border-bottom-color: #18181b !important;
+}
+.maplibregl-popup-close-button {
+  color: #a1a1aa !important;
+  font-size: 1.1rem;
+  padding: 2px 6px;
+}
+
+/* Modali (QR Card & Bluesky) */
+.modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+.modal-box { background: #18181b; border: 1px solid #3f3f46; border-radius: 16px; padding: 16px; width: 100%; max-width: 380px; color: #f4f4f5; display: flex; flex-direction: column; gap: 12px; }
+.modal-header { display: flex; justify-content: space-between; align-items: center; }
+#qr-modal-close, #bsky-modal-close { background: none; border: none; color: #a1a1aa; font-size: 1.2rem; cursor: pointer; }
+#qr-preview-container { display: flex; justify-content: center; align-items: center; min-height: 320px; background: #09090b; border-radius: 12px; overflow: hidden; }
+#qr-preview-container img { width: 100%; height: auto; display: block; border-radius: 8px; }
+.modal-actions { display: flex; gap: 8px; }
+.modal-actions button { flex: 1; padding: 10px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; }
+#download-card-btn { background: #facc15; color: #141416; }
+#share-card-btn { background: #3b82f6; color: #ffffff; }
+
+/* Integrazione Bluesky Griglia 3x3 Impaginata */
+#bsky-open-btn {
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid #0284c7;
+  background: #0c4a6e;
+  color: #fff;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+#bsky-open-btn:hover { background: #0369a1; }
+
+.bsky-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 120px;
+  gap: 8px;
+  min-height: 250px;
+}
+.bsky-grid-cell {
+  position: relative;
+  width: 100%;
+  height: 120px;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: pointer;
+  border: 2px solid #27272a;
+  background: #141416;
+}
+.bsky-grid-cell:hover {
+  border-color: #38bdf8;
+}
+.bsky-grid-cell img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.bsky-grid-date {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  background: rgba(0, 0, 0, 0.78);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.bsky-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-top: 4px;
+  font-size: 0.8rem;
+  color: #a1a1aa;
+}
+.bsky-pagination button {
+  background: #27272a;
+  color: #f4f4f5;
+  border: 1px solid #3f3f46;
+  border-radius: 6px;
+  padding: 6px 12px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.bsky-pagination button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+#map { flex: 1; height: 100%; }
+@media (max-width: 700px) { #app { flex-direction: column-reverse; } #sidebar { width: 100%; height: 52vh; } #map { height: 48vh; } }
+
