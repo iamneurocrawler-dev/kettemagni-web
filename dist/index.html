@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kettemagni — La tua impronta gastronomica</title>
+    <script type="module" crossorigin src="/assets/index-Be8TtPM-.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BMCUNtO4.css">
+  </head>
+  <body>
+    <div id="app">
+      <aside id="sidebar">
+        <header>
+          <h1>🍝 Kettemagni</h1>
+          <div id="profile-badge">🍽️ Esploratore in cerca di tavola</div>
+          <input id="map-title" type="text" value="I miei posti del cuore" placeholder="Titolo della mappa..." />
+          <div id="byte-counter">Impronta: 0 caratteri</div>
+        </header>
+
+        <section id="search-box">
+          <div style="display:flex;gap:6px;">
+            <input id="place-search" type="text" placeholder="Cerca locale o clicca mappa..." autocomplete="off" style="flex:1;" />
+            <button id="bsky-open-btn" type="button" title="Importa dai post Bluesky">🦋</button>
+          </div>
+          <ul id="search-results"></ul>
+        </section>
+
+        <!-- Scheda rapida post-selezione -->
+        <section id="quick-add-card" class="hidden">
+          <div class="qa-header">
+            <strong id="qa-place-name">Nome Locale</strong>
+            <button id="qa-cancel" type="button">✕</button>
+          </div>
+          <div id="qa-categories" class="qa-pills"></div>
+          <div id="qa-ratings" class="qa-pills"></div>
+          <input id="qa-note" type="text" maxlength="80" placeholder="Cosa consigli? (es. Carbonara top, prenotare)" />
+          <button id="qa-save" type="button">Aggiungi all'impronta</button>
+        </section>
+
+        <ul id="places-list"></ul>
+
+        <footer class="footer-actions">
+          <button id="qr-card-btn" type="button">🎨 Impronta QR</button>
+          <button id="copy-link-btn" type="button">🔗 Copia Link</button>
+        </footer>
+      </aside>
+      <main id="map"></main>
+    </div>
+
+    <!-- Modale Anteprima Social Card & QR -->
+    <div id="qr-modal" class="modal-backdrop hidden">
+      <div class="modal-box">
+        <div class="modal-header">
+          <strong>La tua Impronta Gastronomica</strong>
+          <button id="qr-modal-close" type="button">✕</button>
+        </div>
+        <div id="qr-preview-container">
+          <p style="color:#a1a1aa">Generazione impronta in corso...</p>
+        </div>
+        <div class="modal-actions">
+          <button id="download-card-btn" type="button">⬇️ Scarica PNG</button>
+          <button id="share-card-btn" type="button">🚀 Condividi</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modale Importazione Bluesky -->
+    <div id="bsky-modal" class="modal-backdrop hidden">
+      <div class="modal-box" style="max-width:460px;">
+        <div class="modal-header">
+          <strong>🦋 Foto di cibo da Bluesky</strong>
+          <button id="bsky-modal-close" type="button">✕</button>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <input id="bsky-handle-input" type="text" placeholder="es. tuohandle.bsky.social" style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid #3f3f46;background:#141416;color:#fff;" />
+          <button id="bsky-fetch-btn" type="button" style="padding:8px 12px;border-radius:8px;border:none;background:#0284c7;color:#fff;font-weight:700;cursor:pointer;">Scansiona</button>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:0.78rem;color:#a1a1aa;">
+          <label for="bsky-sensitivity">Sensibilità filtro cibo:</label>
+          <select id="bsky-sensitivity" style="background:#141416;color:#fff;border:1px solid #3f3f46;border-radius:6px;padding:3px 8px;">
+            <option value="0.25">Alta (pesca anche aperitivi e tavole)</option>
+            <option value="0.45" selected>Bilanciata (consigliata)</option>
+            <option value="0.70">Severa (solo piatti in primo piano)</option>
+          </select>
+        </div>
+        <div id="bsky-status" style="font-size:0.78rem;color:#a1a1aa;"></div>
+        <input id="bsky-local-filter" type="text" class="hidden" placeholder="🔍 Filtra per testo del post..." style="width:100%;padding:7px 10px;border-radius:8px;border:1px solid #3f3f46;background:#141416;color:#fff;font-size:0.82rem;" />
+        <div id="bsky-grid" class="bsky-photo-grid">
+          <p style="grid-column:1/-1;font-size:0.82rem;color:#71717a;">Inserisci il tuo handle: il motore Vision estrarrà automaticamente i piatti dai tuoi post.</p>
+        </div>
+        <div id="bsky-pagination" class="bsky-pagination hidden">
+          <button id="bsky-prev-page" type="button">← Prec</button>
+          <span id="bsky-page-info">Pagina 1 di 1</span>
+          <button id="bsky-next-page" type="button">Succ →</button>
+        </div>
+      </div>
+    </div>
+
+  </body>
+</html>
+
