@@ -30,10 +30,10 @@ let pendingPlace: {
   lng: number;
   catId: number;
   rating: number;
-  mediaRef?: string;
+  mediaRefs?: string[];
 } | null = null;
 
-let pendingMediaRef: string | undefined = undefined;
+let pendingMediaRefs: string[] = [];
 const markers: maplibregl.Marker[] = [];
 
 const styleHost = "tiles.openfreemap.org";
@@ -62,7 +62,7 @@ const qaSave = document.getElementById("qa-save") as HTMLButtonElement;
 const qaCancel = document.getElementById("qa-cancel") as HTMLButtonElement;
 
 function resetBskySearchBar() {
-  pendingMediaRef = undefined;
+  pendingMediaRefs = [];
   searchInput.placeholder = "Cerca locale o clicca mappa...";
   searchInput.style.borderColor = "#3f3f46";
 }
@@ -74,11 +74,13 @@ function openQuickAdd(name: string, lat: number, lng: number, defaultNote = "") 
     lng,
     catId: 1,
     rating: 5,
-    mediaRef: pendingMediaRef
+    mediaRefs: [...pendingMediaRefs]
   };
-  qaPlaceName.textContent = pendingMediaRef ? `🦋 ${name}` : name;
+  const hasPhotos = pendingPlace.mediaRefs && pendingPlace.mediaRefs.length > 0;
+  qaPlaceName.textContent = hasPhotos ? `🦋 ${name} (${pendingPlace.mediaRefs!.length} foto)` : name;
   qaNote.value = defaultNote.slice(0, 80);
   renderQuickAddPills();
+  renderQuickAddMediaPreview();
   qaCard.classList.remove("hidden");
   qaNote.focus();
 }
@@ -87,6 +89,47 @@ function closeQuickAdd() {
   pendingPlace = null;
   qaCard.classList.add("hidden");
   resetBskySearchBar();
+}
+
+function renderQuickAddMediaPreview() {
+  let previewContainer = document.getElementById("qa-media-preview");
+  if (!previewContainer) {
+    previewContainer = document.createElement("div");
+    previewContainer.id = "qa-media-preview";
+    previewContainer.style.cssText = "display:flex;gap:6px;overflow-x:auto;margin:6px 0;padding-bottom:4px;";
+    qaNote.parentNode?.insertBefore(previewContainer, qaNote);
+  }
+  previewContainer.innerHTML = "";
+  const refs = pendingPlace ? (pendingPlace.mediaRefs || []) : pendingMediaRefs;
+  if (refs.length === 0) return;
+
+  refs.forEach((ref, idx) => {
+    const thumbBox = document.createElement("div");
+    thumbBox.style.cssText = "position:relative;flex-shrink:0;width:50px;height:50px;border-radius:6px;overflow:hidden;border:1px solid #3f3f46;";
+    
+    const img = document.createElement("img");
+    const foundPost = loadedBskyPosts.find(p => p.mediaRef === ref);
+    img.src = foundPost ? foundPost.thumbUrl : "https://placehold.co/50x50?text=Foto";
+    img.referrerPolicy = "no-referrer";
+    img.style.cssText = "width:100%;height:100%;object-fit:cover;";
+    thumbBox.appendChild(img);
+
+    const rmBtn = document.createElement("button");
+    rmBtn.type = "button";
+    rmBtn.textContent = "✕";
+    rmBtn.style.cssText = "position:absolute;top:1px;right:1px;background:rgba(0,0,0,0.7);color:#fff;border:none;border-radius:50%;width:18px;height:18px;font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;";
+    rmBtn.addEventListener("click", () => {
+      if (pendingPlace) {
+        pendingPlace.mediaRefs = pendingPlace.mediaRefs?.filter((_, i) => i !== idx);
+        qaPlaceName.textContent = `🦋 ${pendingPlace.name} (${pendingPlace.mediaRefs?.length || 0} foto)`;
+      } else {
+        pendingMediaRefs = pendingMediaRefs.filter((_, i) => i !== idx);
+      }
+      renderQuickAddMediaPreview();
+    });
+    thumbBox.appendChild(rmBtn);
+    previewContainer.appendChild(thumbBox);
+  });
 }
 
 function renderQuickAddPills() {
@@ -132,7 +175,8 @@ qaSave.addEventListener("click", () => {
     catId: pendingPlace.catId,
     rating: pendingPlace.rating,
     note: qaNote.value.trim(),
-    mediaRef: pendingPlace.mediaRef
+    mediaRefs: pendingPlace.mediaRefs && pendingPlace.mediaRefs.length > 0 ? pendingPlace.mediaRefs : undefined,
+    mediaRef: pendingPlace.mediaRefs && pendingPlace.mediaRefs.length > 0 ? pendingPlace.mediaRefs[0] : undefined
   };
   currentMap.places.push(newPlace);
   closeQuickAdd();
@@ -167,11 +211,13 @@ async function syncStateAndUI() {
   placesList.innerHTML = "";
   currentMap.places.forEach((p, idx) => {
     const cat = FOOD_CATEGORIES.find((c) => c.id === p.catId) || FOOD_CATEGORIES[1];
+    const photoCount = (p.mediaRefs && p.mediaRefs.length > 0) ? p.mediaRefs.length : (p.mediaRef ? 1 : 0);
+    const badgeText = photoCount > 1 ? `🦋x${photoCount}` : (photoCount === 1 ? "🦋" : "");
     const li = document.createElement("li");
     li.className = "place-card";
     li.innerHTML = `
       <div>
-        <h3>${cat.emoji} ${p.name} <span style="color:#facc15;font-size:0.75rem">${"★".repeat(p.rating)}</span> ${p.mediaRef ? "🦋" : ""}</h3>
+        <h3>${cat.emoji} ${p.name} <span style="color:#facc15;font-size:0.75rem">${"★".repeat(p.rating)}</span> ${badgeText}</h3>
         <p>${p.note || "Nessuna nota"}</p>
       </div>
       <button class="remove-btn" data-idx="${idx}">✕</button>
@@ -203,7 +249,7 @@ async function syncStateAndUI() {
       const mediaContainerId = `media-${p.lat}-${p.lng}`.replace(/\./g, "_");
 
       const popup = new maplibregl.Popup({ offset: 18, closeButton: true }).setHTML(`
-        <div style="min-width:180px;max-width:230px">
+        <div style="min-width:180px;max-width:240px">
           <strong style="font-size:0.95rem;color:${computed.palette.primary}">${cat.emoji} ${p.name}</strong>
           <div style="color:#facc15;margin:3px 0">${"★".repeat(p.rating)}</div>
           <p style="color:#d4d4d8;margin-bottom:6px">${p.note || "Nessuna nota"}</p>
@@ -213,28 +259,58 @@ async function syncStateAndUI() {
       `);
 
       popup.on("open", async () => {
-        if (!p.mediaRef) return;
+        const refs = (p.mediaRefs && p.mediaRefs.length > 0) ? p.mediaRefs : (p.mediaRef ? [p.mediaRef] : []);
+        if (refs.length === 0) return;
         const container = document.getElementById(mediaContainerId);
         if (!container || container.dataset.loaded) return;
         container.dataset.loaded = "1";
         container.innerHTML = `<small style="color:#71717a">Caricamento foto Bluesky...</small>`;
 
-        const media = await resolveBlueskyMedia(p.mediaRef);
-        if (media && media.images.length > 0) {
+        const resolvedImages: { imageUrl: string; postUrl: string }[] = [];
+        for (const ref of refs) {
+          const media = await resolveBlueskyMedia(ref);
+          if (media && media.images.length > 0) {
+            resolvedImages.push({ imageUrl: media.images[0], postUrl: media.postUrl });
+          }
+        }
+
+        if (resolvedImages.length > 0) {
           container.innerHTML = "";
-          const link = document.createElement("a");
-          link.href = media.postUrl;
-          link.target = "_blank";
-          link.rel = "noopener";
+          if (resolvedImages.length === 1) {
+            const link = document.createElement("a");
+            link.href = resolvedImages[0].postUrl;
+            link.target = "_blank";
+            link.rel = "noopener";
 
-          const thumb = document.createElement("img");
-          thumb.src = media.images[0];
-          thumb.referrerPolicy = "no-referrer";
-          thumb.alt = p.name;
-          thumb.style.cssText = "width:100%;height:110px;object-fit:cover;border-radius:6px;margin:4px 0 6px;display:block;";
+            const thumb = document.createElement("img");
+            thumb.src = resolvedImages[0].imageUrl;
+            thumb.referrerPolicy = "no-referrer";
+            thumb.alt = p.name;
+            thumb.style.cssText = "width:100%;height:110px;object-fit:cover;border-radius:6px;margin:4px 0 6px;display:block;";
 
-          link.appendChild(thumb);
-          container.appendChild(link);
+            link.appendChild(thumb);
+            container.appendChild(link);
+          } else {
+            const gallery = document.createElement("div");
+            gallery.style.cssText = "display:flex;gap:6px;overflow-x:auto;margin:4px 0 6px;padding-bottom:4px;scroll-snap-type:x mandatory;";
+            resolvedImages.forEach((imgObj) => {
+              const link = document.createElement("a");
+              link.href = imgObj.postUrl;
+              link.target = "_blank";
+              link.rel = "noopener";
+              link.style.cssText = "flex-shrink:0;scroll-snap-align:start;";
+
+              const thumb = document.createElement("img");
+              thumb.src = imgObj.imageUrl;
+              thumb.referrerPolicy = "no-referrer";
+              thumb.alt = p.name;
+              thumb.style.cssText = "width:110px;height:110px;object-fit:cover;border-radius:6px;display:block;";
+
+              link.appendChild(thumb);
+              gallery.appendChild(link);
+            });
+            container.appendChild(gallery);
+          }
         } else {
           container.innerHTML = "";
         }
@@ -436,6 +512,11 @@ function renderBskyGrid() {
   pageItems.forEach((post) => {
     const cell = document.createElement("div");
     cell.className = "bsky-grid-cell";
+    const isSelected = pendingMediaRefs.includes(post.mediaRef);
+    if (isSelected) {
+      cell.style.borderColor = "#0284c7";
+      cell.style.boxShadow = "0 0 0 2px #0284c7";
+    }
     cell.title = `${post.text || "Foto Bluesky"}${post.detectedLabel ? ` (${post.detectedLabel} ${post.foodScore}%)` : ""}`;
 
     const img = document.createElement("img");
@@ -451,12 +532,32 @@ function renderBskyGrid() {
       cell.appendChild(badge);
     }
 
+    if (isSelected) {
+      const checkBadge = document.createElement("span");
+      checkBadge.style.cssText = "position:absolute;top:4px;left:4px;background:#0284c7;color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:bold;";
+      checkBadge.textContent = "✓";
+      cell.appendChild(checkBadge);
+    }
+
     cell.addEventListener("click", () => {
-      bskyModal.classList.add("hidden");
-      pendingMediaRef = post.mediaRef;
-      searchInput.placeholder = "🦋 Cerca il locale di questa foto o clicca sulla mappa...";
-      searchInput.style.borderColor = "#0284c7";
-      searchInput.focus();
+      const idx = pendingMediaRefs.indexOf(post.mediaRef);
+      if (idx >= 0) {
+        pendingMediaRefs.splice(idx, 1);
+      } else {
+        pendingMediaRefs.push(post.mediaRef);
+      }
+      renderBskyGrid();
+
+      if (pendingPlace) {
+        pendingPlace.mediaRefs = [...pendingMediaRefs];
+        qaPlaceName.textContent = `🦋 ${pendingPlace.name} (${pendingPlace.mediaRefs.length} foto)`;
+        renderQuickAddMediaPreview();
+      } else if (pendingMediaRefs.length > 0) {
+        searchInput.placeholder = `🦋 Selezionate ${pendingMediaRefs.length} foto • Cerca il locale o clicca sulla mappa...`;
+        searchInput.style.borderColor = "#0284c7";
+      } else {
+        resetBskySearchBar();
+      }
     });
 
     bskyGrid.appendChild(cell);
