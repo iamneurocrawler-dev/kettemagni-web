@@ -6,7 +6,7 @@ export type CompactPlace = [
   rating: number,
   catId: number,
   note: string,
-  mediaRef?: string
+  mediaRefs?: string | string[]
 ];
 
 export type KettemagniPayloadV1 = [
@@ -23,7 +23,8 @@ export interface Place {
   rating: number;
   catId: number;
   note: string;
-  mediaRef?: string;
+  mediaRefs?: string[];
+  mediaRef?: string; // legacy support
 }
 
 export interface KettemagniMap {
@@ -103,7 +104,12 @@ export async function encodeMapToHash(map: KettemagniMap): Promise<string> {
       p.catId,
       p.note.trim()
     ];
-    if (p.mediaRef) base.push(p.mediaRef);
+    const refs = p.mediaRefs && p.mediaRefs.length > 0 ? p.mediaRefs : (p.mediaRef ? [p.mediaRef] : []);
+    if (refs.length === 1) {
+      base.push(refs[0]);
+    } else if (refs.length > 1) {
+      base.push(refs);
+    }
     return base;
   });
 
@@ -139,14 +145,23 @@ export async function decodeHashToMap(hash: string): Promise<KettemagniMap | nul
       modifierId: payload[2][1],
       geoId: payload[2][2]
     },
-    places: payload[3].map((p) => ({
-      name: p[0],
-      lat: p[1],
-      lng: p[2],
-      rating: p[3],
-      catId: p[4],
-      note: p[5],
-      mediaRef: p[6]
-    }))
+    places: payload[3].map((p) => {
+      let mediaRefs: string[] = [];
+      if (typeof p[6] === "string") {
+        mediaRefs = [p[6]];
+      } else if (Array.isArray(p[6])) {
+        mediaRefs = p[6].filter((item): item is string => typeof item === "string");
+      }
+      return {
+        name: p[0],
+        lat: p[1],
+        lng: p[2],
+        rating: p[3],
+        catId: p[4],
+        note: p[5],
+        mediaRefs,
+        mediaRef: mediaRefs[0]
+      };
+    })
   };
 }

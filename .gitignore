@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+public/.clineignore
+.clinerules
+dist/index.html
+dist/assets/index-BMCUNtO4.css
