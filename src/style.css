@@ -24,7 +24,7 @@ header h1 { font-size: 1.4rem; margin-bottom: 8px; color: #facc15; }
 #qa-save:hover { background: #16a34a; }
 
 /* Lista Locali Sidebar */
-#places-list { list-style: none; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+#places-list { list-style: none; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; min-height: 80px; }
 .place-card { background: #1f1f23; padding: 10px; border-radius: 8px; border: 1px solid #27272a; display: flex; justify-content: space-between; align-items: flex-start; cursor: pointer; }
 .place-card:hover { border-color: #3f3f46; }
 .place-card h3 { font-size: 0.92rem; margin-bottom: 2px; }
@@ -32,7 +32,7 @@ header h1 { font-size: 1.4rem; margin-bottom: 8px; color: #facc15; }
 .remove-btn { background: none; border: none; color: #ef4444; cursor: pointer; font-weight: bold; padding: 2px 6px; }
 
 /* Footer Actions */
-.footer-actions { display: flex; gap: 8px; }
+.footer-actions { display: flex; gap: 8px; flex-shrink: 0; }
 .footer-actions button { flex: 1; padding: 12px 8px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; font-size: 0.88rem; }
 #qr-card-btn { background: #facc15; color: #141416; }
 #copy-link-btn { background: #27272a; color: #f4f4f5; border: 1px solid #3f3f46; }
@@ -164,5 +164,19 @@ header h1 { font-size: 1.4rem; margin-bottom: 8px; color: #facc15; }
 }
 
 #map { flex: 1; height: 100%; }
-@media (max-width: 700px) { #app { flex-direction: column-reverse; } #sidebar { width: 100%; height: 52vh; } #map { height: 48vh; } }
+
+@media (max-width: 700px) {
+  #app { flex-direction: column-reverse; }
+  #sidebar {
+    width: 100%;
+    height: 56vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  #map { height: 44vh; }
+  /* Quando il quick-add card è aperto su mobile, diamo priorità visiva comprimendo la lista locali */
+  #quick-add-card:not(.hidden) ~ #places-list {
+    display: none;
+  }
+}
 
