@@ -197,7 +197,10 @@ async function syncStateAndUI() {
     geoId: computed.geoId
   };
 
-  profileBadge.textContent = `${computed.emoji} ${computed.title}`;
+  const badgeIcon = document.getElementById("profile-badge-icon");
+  const badgeTitle = document.getElementById("profile-badge-title");
+  if (badgeIcon) badgeIcon.textContent = computed.emoji;
+  if (badgeTitle) badgeTitle.textContent = computed.title;
   profileBadge.style.borderColor = computed.palette.primary;
   profileBadge.style.color = computed.palette.primary;
   qrCardBtn.style.backgroundColor = computed.palette.primary;

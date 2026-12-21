@@ -2,7 +2,7 @@
 #app { display: flex; height: 100vh; width: 100vw; overflow: hidden; }
 #sidebar { width: 380px; max-width: 100%; background: #141416; color: #f4f4f5; display: flex; flex-direction: column; padding: 16px; gap: 12px; z-index: 10; border-right: 1px solid #27272a; }
 header h1 { font-size: 1.4rem; margin-bottom: 8px; color: #facc15; }
-#profile-badge { background: linear-gradient(135deg, #27272a, #1f1f23); border: 1px solid #facc15; color: #facc15; padding: 8px 12px; border-radius: 10px; font-size: 0.88rem; font-weight: 700; margin-bottom: 10px; transition: all 0.25s ease; }
+#profile-badge { background: linear-gradient(135deg, #1f1f23, #141416); border: 1.5px solid #facc15; color: #facc15; padding: 10px 14px; border-radius: 12px; font-size: 0.88rem; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); transition: all 0.25s ease; }
 #map-title { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid #3f3f46; background: #1f1f23; color: #fff; font-weight: 600; }
 #byte-counter { font-size: 0.75rem; color: #a1a1aa; margin-top: 4px; }
 #search-box { position: relative; }

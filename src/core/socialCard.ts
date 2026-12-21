@@ -26,7 +26,7 @@ function emojiToDataUrl(emoji: string, bgColor: string): string {
 }
 
 /**
- * Genera il QR Code artistico come immagine HTML
+ * Genera il QR Code artistico come immagine HTML con alta correzione errori e quiet zone per massima leggibilità
  */
 export async function generateArtisticQRImage(
   url: string,
@@ -38,9 +38,9 @@ export async function generateArtisticQRImage(
     type: "canvas",
     data: url,
     image: emojiToDataUrl(profile.emoji, profile.palette.bg),
-    margin: 16,
+    margin: 24,
     qrOptions: {
-      errorCorrectionLevel: "M"
+      errorCorrectionLevel: "H"
     },
     dotsOptions: {
       type: "extra-rounded",
@@ -58,8 +58,8 @@ export async function generateArtisticQRImage(
       color: "#FFF8F0"
     },
     imageOptions: {
-      margin: 8,
-      imageSize: 0.28
+      margin: 14,
+      imageSize: 0.22
     }
   });
 
