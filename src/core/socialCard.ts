@@ -38,34 +38,27 @@ export async function generateArtisticQRImage(
     type: "canvas",
     data: url,
     image: emojiToDataUrl(profile.emoji, profile.palette.bg),
-    margin: 12,
+    margin: 16,
     qrOptions: {
       errorCorrectionLevel: "M"
     },
     dotsOptions: {
       type: "extra-rounded",
-      gradient: {
-        type: "linear",
-        rotation: 0.78,
-        colorStops: [
-          { offset: 0, color: profile.palette.primary },
-          { offset: 1, color: "#ffffff" }
-        ]
-      }
+      color: "#181818"
     },
     cornersSquareOptions: {
       type: "extra-rounded",
-      color: profile.palette.primary
+      color: "#181818"
     },
     cornersDotOptions: {
       type: "dot",
-      color: "#ffffff"
+      color: "#181818"
     },
     backgroundOptions: {
-      color: "#18181b"
+      color: "#FFF8F0"
     },
     imageOptions: {
-      margin: 6,
+      margin: 8,
       imageSize: 0.28
     }
   });
@@ -183,14 +176,14 @@ export async function renderSocialCardBlob(
   ctx.fillStyle = profile.palette.primary;
   ctx.fillText(badgeText, width / 2, pillY + 46);
 
-  // 5. QR Code Artistico al centro
+  // 5. QR Code Artistico al centro (con riquadro crema chiaro e padding)
   const qrImg = await generateArtisticQRImage(fullUrl, profile);
-  const qrSize = 540;
+  const qrSize = 520;
   const qrX = (width - qrSize) / 2;
-  const qrY = 335;
+  const qrY = 325;
 
-  ctx.fillStyle = "#18181b";
-  ctx.strokeStyle = "#3f3f46";
+  ctx.fillStyle = "#FFF8F0";
+  ctx.strokeStyle = "#e4e4e7";
   ctx.lineWidth = 4;
   ctx.beginPath();
   ctx.roundRect(qrX - 24, qrY - 24, qrSize + 48, qrSize + 48, 36);
