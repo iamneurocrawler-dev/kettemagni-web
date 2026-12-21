@@ -486,6 +486,9 @@ const bskyPrevPage = document.getElementById("bsky-prev-page") as HTMLButtonElem
 const bskyNextPage = document.getElementById("bsky-next-page") as HTMLButtonElement;
 const bskyPageInfo = document.getElementById("bsky-page-info") as HTMLSpanElement;
 
+const bskyFooterAction = document.getElementById("bsky-footer-action") as HTMLDivElement;
+const bskyConfirmBtn = document.getElementById("bsky-confirm-btn") as HTMLButtonElement;
+
 let loadedBskyPosts: BlueskyPostCandidate[] = [];
 let currentBskyPage = 1;
 const BSKY_PAGE_SIZE = 9;
@@ -567,7 +570,27 @@ function renderBskyGrid() {
   bskyPageInfo.textContent = `Pagina ${currentBskyPage} di ${totalPages} (${filtered.length} foto)`;
   bskyPrevPage.disabled = currentBskyPage <= 1;
   bskyNextPage.disabled = currentBskyPage >= totalPages;
+
+  if (pendingMediaRefs.length > 0) {
+    bskyFooterAction.classList.remove("hidden");
+    bskyConfirmBtn.textContent = `Usa foto selezionate (${pendingMediaRefs.length})`;
+  } else {
+    bskyFooterAction.classList.add("hidden");
+  }
 }
+
+bskyConfirmBtn.addEventListener("click", () => {
+  bskyModal.classList.add("hidden");
+  if (pendingPlace) {
+    pendingPlace.mediaRefs = [...pendingMediaRefs];
+    qaPlaceName.textContent = `🦋 ${pendingPlace.name} (${pendingPlace.mediaRefs.length} foto)`;
+    renderQuickAddMediaPreview();
+  } else if (pendingMediaRefs.length > 0) {
+    searchInput.placeholder = `🦋 Selezionate ${pendingMediaRefs.length} foto • Cerca il locale o clicca sulla mappa...`;
+    searchInput.style.borderColor = "#0284c7";
+    searchInput.focus();
+  }
+});
 
 bskyOpenBtn.addEventListener("click", () => bskyModal.classList.remove("hidden"));
 bskyModalClose.addEventListener("click", () => bskyModal.classList.add("hidden"));
